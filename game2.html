@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tebak Angka</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .btn-kembali {
+                @apply px-5 py-2 bg-white/80 backdrop-blur-sm rounded-full shadow-md hover:shadow-lg transition-all flex items-center gap-2 text-gray-700 hover:text-green-600 font-medium;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-100 via-emerald-100 to-teal-100 min-h-screen flex flex-col items-center py-10 px-4">
+    <a href="index.html" class="btn-kembali self-start ml-4 sm:ml-8 mb-8">
+        <i class="fa fa-arrow-left"></i> Kembali ke Menu
+    </a>
+    
+    <h1 class="text-3xl sm:text-5xl font-black text-green-700 mb-4 drop-shadow-md text-center">🔢 Tebak Angka Rahasia</h1>
+    <p class="text-base sm:text-lg text-gray-700 mb-8 text-center max-w-xl">Angka antara <b>1 - 100</b>. Kamu punya 10 kesempatan!</p>
+
+    <div class="bg-white/80 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-2xl w-full max-w-md border border-white/50">
+        <input type="number" id="inputAngka" placeholder="Masukkan angka..." class="w-full px-5 py-4 border-2 border-green-200 rounded-xl text-xl mb-5 focus:border-green-500 outline-none transition-all shadow-sm" min="1" max="100">
+        
+        <button id="tebak" class="w-full py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-bold text-lg hover:shadow-lg transition-all hover:-translate-y-0.5 active:scale-95 mb-6">🎯 Tebak!</button>
+        
+        <p id="pesan" class="text-lg font-semibold text-center p-3 rounded-xl bg-gray-50/80 min-h-[4rem] flex items-center justify-center"></p>
+        <p id="sisa" class="text-md font-medium text-gray-600 text-center mt-4 text-lg"></p>
+    </div>
+
+    <script>
+        const angkaRahasia = Math.floor(Math.random() * 100) + 1;
+        let sisaNyawa = 10;
+        const pesan = document.getElementById('pesan');
+        const sisa = document.getElementById('sisa');
+        const input = document.getElementById('inputAngka');
+
+        document.getElementById('tebak').addEventListener('click', tebakAngka);
+        sisa.innerHTML = `Sisa kesempatan: <span class="font-bold text-green-600 text-xl">${sisaNyawa}</span>`;
+
+        function tebakAngka() {
+            const tebakan = parseInt(input.value);
+            if (isNaN(tebakan) || tebakan < 1 || tebakan > 100) {
+                pesan.innerHTML = "⚠️ Masukkan angka 1 sampai 100!";
+                pesan.style.color = "#f59e0b";
+                pesan.classList.add('bg-orange-50');
+                return;
+            }
+            pesan.classList.remove('bg-orange-50', 'bg-green-50', 'bg-red-50');
+            
+            sisaNyawa--;
+            if (tebakan === angkaRahasia) {
+                pesan.innerHTML = `🎉 BENAR! Angkanya: <span class="font-bold text-2xl">${angkaRahasia}</span> 🎉`;
+                pesan.style.color = "#16a34a";
+                pesan.classList.add('bg-green-50');
+                input.disabled = true;
+            } else if (sisaNyawa === 0) {
+                pesan.innerHTML = `😌 Kalah! Angkanya: <span class="font-bold text-xl">${angkaRahasia}</span>`;
+                pesan.style.color = "#dc2626";
+                pesan.classList.add('bg-red-50');
+                input.disabled = true;
+            } else if (tebakan < angkaRahasia) {
+                pesan.innerHTML = "⬆️ Terlalu Kecil! Coba lebih besar.";
+                pesan.style.color = "#2563eb";
+            } else {
+                pesan.innerHTML = "⬇️ Terlalu Besar! Coba lebih kecil.";
+                pesan.style.color = "#2563eb";
+            }
+            sisa.innerHTML = `Sisa kesempatan: <span class="font-bold text-green-600 text-xl">${sisaNyawa}</span>`;
+            input.value = '';
+            input.focus();
+        }
+    </script>
+</body>
+</html>

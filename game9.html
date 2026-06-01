@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tantangan Warna</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .btn-kembali {
+                @apply px-5 py-2 bg-white/80 backdrop-blur-sm rounded-full shadow-md hover:shadow-lg transition-all flex items-center gap-2 text-gray-700 hover:text-violet-600 font-medium;
+            }
+            .btn-pilih {
+                @apply px-6 py-3 text-xl rounded-lg shadow-md bg-white/90 hover:bg-white transition-all hover:scale-105 active:scale-95 font-semibold;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-violet-100 via-purple-100 to-fuchsia-100 min-h-screen flex flex-col items-center py-10 px-4">
+    <a href="index.html" class="btn-kembali self-start ml-4 sm:ml-8 mb-8">
+        <i class="fa fa-arrow-left"></i> Kembali ke Menu
+    </a>
+    
+    <h1 class="text-3xl sm:text-4xl font-black text-violet-700 mb-4 drop-shadow-md text-center">🎨 TANTANGAN WARNA 🧠</h1>
+    <p class="text-lg text-gray-700 mb-8 text-center max-w-xl">Perhatikan <span class="font-bold">WARNA TULISANNYA</span>, bukan baca kata-katanya! Pilih nama warna yang sesuai.</p>
+
+    <div class="bg-white/80 backdrop-blur-md p-8 rounded-3xl shadow-2xl w-full max-w-md border border-white/50 text-center">
+        <!-- Teks Utama -->
+        <p id="teksUtama" class="text-[clamp(3rem,15vw,5rem)] font-extrabold mb-8 h-24 flex items-center justify-center transition-all duration-300">MERAH</p>
+        
+        <!-- Pilihan Jawaban -->
+        <div id="pilihan" class="grid grid-cols-2 gap-4 mb-8">
+            <button class="btn-pilih">Merah</button>
+            <button class="btn-pilih">Biru</button>
+            <button class="btn-pilih">Hijau</button>
+            <button class="btn-pilih">Kuning</button>
+            <button class="btn-pilih">Ungu</button>
+            <button class="btn-pilih">Hitam</button>
+        </div>
+
+        <!-- Skor & Pesan -->
+        <p id="skor" class="text-xl font-bold text-gray-700 mb-2">Skor: <span class="text-violet-600 text-2xl">0</span></p>
+        <p id="pesan" class="text-lg font-semibold h-8"></p>
+    </div>
+
+    <script>
+        const warnaNama = ['Merah', 'Biru', 'Hijau', 'Kuning', 'Ungu', 'Hitam'];
+        const warnaKode = {
+            'Merah': '#dc2626',
+            'Biru': '#2563eb',
+            'Hijau': '#16a34a',
+            'Kuning': '#eab308',
+            'Ungu': '#9333ea',
+            'Hitam': '#1f2937'
+        };
+
+        const teksUtama = document.getElementById('teksUtama');
+        const pesanEl = document.getElementById('pesan');
+        const skorEl = document.getElementById('skor');
+        const tombolPilihan = document.querySelectorAll('.btn-pilih');
+
+        let skor = 0;
+        let warnaBenar = '';
+
+        // Mulai permainan
+        function buatSoal() {
+            pesanEl.textContent = '';
+            
+            // Ambil kata acak & warna acak
+            const kataAcak = warnaNama[Math.floor(Math.random() * warnaNama.length)];
+            warnaBenar = warnaNama[Math.floor(Math.random() * warnaNama.length)];
+
+            // Tampilkan
+            teksUtama.textContent = kataAcak;
+            teksUtama.style.color = warnaKode[warnaBenar];
+            teksUtama.style.transform = 'scale(0.8)';
+            setTimeout(() => teksUtama.style.transform = 'scale(1)', 100);
+        }
+
+        // Cek jawaban
+        tombolPilihan.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const jawaban = btn.textContent;
+                if(jawaban === warnaBenar) {
+                    skor += 10;
+                    pesanEl.textContent = '✅ BENAR! Hebat!';
+                    pesanEl.style.color = '#16a34a';
+                } else {
+                    skor -= 5;
+                    pesanEl.textContent = `❌ Salah! Warna aslinya: ${warnaBenar}`;
+                    pesanEl.style.color = '#dc2626';
+                }
+                skorEl.innerHTML = `Skor: <span class="text-violet-600 text-2xl">${skor}</span>`;
+                
+                // Buat soal baru setelah sebentar
+                setTimeout(buatSoal, 1200);
+            });
+        });
+
+        // Jalankan pertama kali
+        buatSoal();
+    </script>
+</body>
+</html>

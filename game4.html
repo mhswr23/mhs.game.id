@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memori Kartu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .btn-kembali {
+                @apply px-5 py-2 bg-white/80 backdrop-blur-sm rounded-full shadow-md hover:shadow-lg transition-all flex items-center gap-2 text-gray-700 hover:text-pink-600 font-medium;
+            }
+            .kartu {
+                @apply w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-pink-500 to-rose-600 rounded-lg cursor-pointer flex items-center justify-center text-3xl shadow-md transition-all duration-300 hover:scale-105 active:scale-95;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-100 via-rose-100 to-red-100 min-h-screen flex flex-col items-center py-8 px-4">
+    <a href="index.html" class="btn-kembali self-start ml-4 sm:ml-8 mb-6">
+        <i class="fa fa-arrow-left"></i> Kembali ke Menu
+    </a>
+    
+    <h1 class="text-4xl font-black text-pink-700 mb-6 drop-shadow-md">🧠 Memori Kartu</h1>
+    
+    <div id="papan" class="grid grid-cols-4 gap-3 bg-white/30 backdrop-blur-md p-4 rounded-2xl shadow-2xl border border-white/20 mb-6"></div>
+    <p id="skor" class="text-xl font-semibold bg-white/70 px-6 py-2 rounded-full shadow-sm">Pasangan: 0/8</p>
+
+    <script>
+        const simbol = ['🍎','🍌','🍇','🍉','🍓','🍒','🍍','🥝','🍎','🍌','🍇','🍉','🍓','🍒','🍍','🥝'];
+        let kartuTerbuka = [];
+        let cocok = 0;
+        let kunci = false;
+
+        const acak = simbol.sort(() => Math.random() - 0.5);
+        const papan = document.getElementById('papan');
+
+        acak.forEach(s => {
+            const k = document.createElement('div');
+            k.className = 'kartu';
+            k.dataset.simbol = s;
+            k.onclick = () => klikKartu(k);
+            papan.appendChild(k);
+        });
+
+        function klikKartu(el) {
+            if (kunci || el.classList.contains('terbuka') || kartuTerbuka.length === 2) return;
+            
+            el.innerText = el.dataset.simbol;
+            el.classList.add('terbuka', 'bg-white', 'text-pink-700');
+            kartuTerbuka.push(el);
+
+            if(kartuTerbuka.length === 2) {
+                kunci = true;
+                if(kartuTerbuka[0].dataset.simbol === kartuTerbuka[1].dataset.simbol) {
+                    cocok++;
+                    document.getElementById('skor').innerText = `Pasangan: ${cocok}/8`;
+                    kartuTerbuka = [];
+                    kunci = false;
+                    if(cocok === 8) setTimeout(() => alert('🎉 SELAMAT! KAMU MENANG! 🎉'), 300);
+                } else {
+                    setTimeout(() => {
+                        kartuTerbuka.forEach(k => {
+                            k.innerText = '';
+                            k.classList.remove('terbuka', 'bg-white', 'text-pink-700');
+                        });
+                        kartuTerbuka = [];
+                        kunci = false;
+                    }, 1000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

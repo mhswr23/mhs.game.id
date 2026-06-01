@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klik Cepat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .btn-kembali {
+                @apply px-5 py-2 bg-white/80 backdrop-blur-sm rounded-full shadow-md hover:shadow-lg transition-all flex items-center gap-2 text-gray-700 hover:text-cyan-600 font-medium;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-cyan-100 via-sky-100 to-blue-100 min-h-screen flex flex-col items-center py-8 px-4">
+    <a href="index.html" class="btn-kembali self-start ml-4 sm:ml-8 mb-4">
+        <i class="fa fa-arrow-left"></i> Kembali ke Menu
+    </a>
+    
+    <h1 class="text-4xl font-black text-cyan-700 mb-2">⚡ Klik Cepat</h1>
+    <p class="text-lg mb-4 text-center">
+        Waktu: <span id="waktu" class="font-bold text-red-600 text-xl">30</span>s | 
+        Skor: <span id="skor" class="font-bold text-green-600 text-xl">0</span>
+        <br><span class="text-sm font-semibold text-red-500">⚠️ JANGAN KLIK BOM! Poin Berkurang!</span>
+    </p>
+    
+    <div id="area" class="w-[90vw] max-w-[500px] h-[350px] sm:h-[400px] bg-white/80 rounded-xl shadow-xl relative overflow-hidden border-4 border-white"></div>
+
+    <script>
+        const area = document.getElementById('area');
+        const spanSkor = document.getElementById('skor');
+        const spanWaktu = document.getElementById('waktu');
+        let skor = 0;
+        let waktu = 30;
+        let berjalan = true;
+
+        // Hitung Mundur Waktu
+        const timer = setInterval(() => {
+            waktu--; 
+            spanWaktu.innerText = waktu;
+            if(waktu <= 0) { 
+                berjalan = false; 
+                clearInterval(timer); 
+                alert(`⏱️ Waktu Habis! Skor Akhir Kamu: ${skor}`); 
+            }
+        }, 1000);
+
+        // Fungsi buat kotak poin
+        function buatKotak() {
+            if(!berjalan) return;
+            const k = document.createElement('div');
+            const ukuran = Math.floor(Math.random() * 30) + 30;
+            k.className = 'bg-red-500 absolute rounded-lg cursor-pointer hover:bg-red-600 transition-all hover:scale-110 shadow-md flex items-center justify-center text-white font-bold';
+            k.style.width = ukuran + 'px';
+            k.style.height = ukuran + 'px';
+            k.style.left = Math.floor(Math.random() * (area.offsetWidth - ukuran)) + 'px';
+            k.style.top = Math.floor(Math.random() * (area.offsetHeight - ukuran)) + 'px';
+            k.innerText = '+1'; // Teks tambah poin
+            
+            // Kalau diklik, poin nambah
+            k.onclick = () => { 
+                skor++; 
+                spanSkor.innerText = skor; 
+                k.remove(); 
+                buatKotak(); // Muncul baru lagi
+            };
+            area.appendChild(k);
+            setTimeout(() => { if(k.parentElement) k.remove(); }, 800);
+        }
+
+        // ✅ FUNGSI BUAT BOM (BARU DITAMBAHKAN)
+        function buatBom() {
+            if(!berjalan) return;
+            const b = document.createElement('div');
+            const ukuran = Math.floor(Math.random() * 25) + 30;
+            b.className = 'bg-black absolute rounded-lg cursor-pointer hover:bg-gray-800 transition-all hover:scale-110 shadow-md flex items-center justify-center text-yellow-400 font-bold';
+            b.style.width = ukuran + 'px';
+            b.style.height = ukuran + 'px';
+            b.style.left = Math.floor(Math.random() * (area.offsetWidth - ukuran)) + 'px';
+            b.style.top = Math.floor(Math.random() * (area.offsetHeight - ukuran)) + 'px';
+            b.innerText = '💣'; // Gambar Bom
+            
+            // Kalau diklik, poin KURANG 1
+            b.onclick = () => { 
+                skor--; // Kurang poin
+                spanSkor.innerText = skor; 
+                b.remove(); 
+                alert('💣 Aduh! Kena Bom! Poin Berkurang 1!');
+            };
+            area.appendChild(b);
+            setTimeout(() => { if(b.parentElement) b.remove(); }, 1000);
+        }
+
+        // Munculkan kotak poin & bom bergantian
+        setInterval(buatKotak, 1200);  // Kotak poin sering muncul
+        setInterval(buatBom, 2500);    // Bom muncul agak jarang
+    </script>
+</body>
+</html>

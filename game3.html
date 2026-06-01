@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ular Makan Buah - Sesuai Permintaan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .btn-kembali {
+                @apply px-5 py-2 bg-white/80 backdrop-blur-sm rounded-full shadow-md hover:shadow-lg transition-all flex items-center gap-2 text-gray-700 hover:text-emerald-600 font-medium;
+            }
+            /* Tambahan efek tombol lebih responsif */
+            .btn-arah {
+                @apply rounded-full shadow-lg flex items-center justify-center transition-all duration-75 active:scale-90 active:bg-white/100 select-none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-emerald-500 to-teal-600 min-h-screen flex flex-col items-center py-4 px-4 overflow-hidden">
+    <a href="index.html" class="btn-kembali self-start ml-4 sm:ml-8 mb-4 z-10">
+        <i class="fa fa-arrow-left"></i> Kembali ke Menu
+    </a>
+    
+    <h1 class="text-3xl font-bold text-white mb-2 drop-shadow-md">🐍 ULAR MAKAN BUAH 🍎</h1>
+    <p class="text-center font-medium text-white mb-3">
+        Skor: <span id="skor" class="font-bold text-2xl text-yellow-300">0</span> 
+        <br><span class="text-sm text-green-200">✅ Makan 1 apel = tambah 1 ruas badan</span>
+    </p>
+
+    <!-- AREA PERMAINAN - KOTAK STABIL TIDAK BERUBAH -->
+    <div id="papanGame" class="w-[320px] h-[320px] bg-emerald-100 border-4 border-white rounded-xl relative shadow-2xl mb-5" style="display: grid; grid-template-columns: repeat(16, 1fr); grid-template-rows: repeat(16, 1fr);">
+    </div>
+
+    <!-- TOMBOL KONTROL - DIBESARKAN & LEBIH RESPONSIF -->
+    <div class="grid grid-cols-3 gap-4 mb-8"> <!-- Jarak antar tombol diperbesar -->
+        <div></div>
+        <button id="atas" class="btn-arah w-20 h-20 bg-white/95 text-4xl">⬆️</button> <!-- Ukuran w-16 → w-20, teks diperbesar -->
+        <div></div>
+        <button id="kiri" class="btn-arah w-20 h-20 bg-white/95 text-4xl">⬅️</button>
+        <div></div>
+        <button id="kanan" class="btn-arah w-20 h-20 bg-white/95 text-4xl">➡️</button>
+        <div></div>
+        <button id="bawah" class="btn-arah w-20 h-20 bg-white/95 text-4xl">⬇️</button>
+        <div></div>
+    </div>
+
+    <script>
+        // ELEMEN
+        const papanGame = document.getElementById('papanGame');
+        const tampilSkor = document.getElementById('skor');
+        const tombolAtas = document.getElementById('atas');
+        const tombolBawah = document.getElementById('bawah');
+        const tombolKiri = document.getElementById('kiri');
+        const tombolKanan = document.getElementById('kanan');
+
+        // VARIABEL UTAMA
+        let ular = [{x:2, y:8}]; // Awal: 1 ruas saja
+        let buah = {x:12, y:8};
+        let arah = 'DIAM'; // Awal diam
+        let arahBerikut = 'DIAM';
+        let skor = 0;
+        let kecepatan = 200;
+        let gameJalan = true;
+        let timer;
+
+        // GAMBAR ULAR & BUAH - KOTAK TETAP, UKURAN SAMA
+        function gambarPapan() {
+            papanGame.innerHTML = ''; // Bersihkan layar
+
+            // Gambar ular: setiap ruas ukuran sama
+            ular.forEach((bagian, i) => {
+                const kotak = document.createElement('div');
+                kotak.style.gridColumn = bagian.x;
+                kotak.style.gridRow = bagian.y;
+                kotak.className = 'bg-green-600 rounded-sm border border-green-800 m-0.5';
+                papanGame.appendChild(kotak);
+            });
+
+            // Gambar buah
+            const kotakBuah = document.createElement('div');
+            kotakBuah.style.gridColumn = buah.x;
+            kotakBuah.style.gridRow = buah.y;
+            kotakBuah.className = 'bg-red-500 rounded-full border border-red-700 m-1 flex items-center justify-center text-xs';
+            kotakBuah.textContent = '🍎';
+            papanGame.appendChild(kotakBuah);
+        }
+
+        // GANTI ARAH
+        function gantiArah(baru) {
+            if(!gameJalan) return;
+            if(arah === 'DIAM') {
+                arah = baru;
+                arahBerikut = baru;
+                if(timer) clearTimeout(timer);
+                gerakUlar();
+                return;
+            }
+            // Cegah belok balik arah langsung
+            if((baru === 'ATAS' && arah === 'BAWAH') ||
+               (baru === 'BAWAH' && arah === 'ATAS') ||
+               (baru === 'KIRI' && arah === 'KANAN') ||
+               (baru === 'KANAN' && arah === 'KIRI')) return;
+            arahBerikut = baru;
+        }
+
+        // GERAK ULAR - LOGIKA: MAKAN 1 = TAMBAH 1 RUAS
+        function gerakUlar() {
+            if(!gameJalan || arah === 'DIAM') return;
+            arah = arahBerikut;
+            const kepala = {...ular[0]};
+
+            // Geser kepala
+            if(arah === 'KANAN') kepala.x++;
+            if(arah === 'KIRI') kepala.x--;
+            if(arah === 'ATAS') kepala.y--;
+            if(arah === 'BAWAH') kepala.y++;
+
+            // Keluar dinding = masuk lagi di seberang (aman)
+            if(kepala.x < 1) kepala.x = 16;
+            if(kepala.x > 16) kepala.x = 1;
+            if(kepala.y < 1) kepala.y = 16;
+            if(kepala.y > 16) kepala.y = 1;
+
+            // Tabrak badan sendiri = Game Over
+            if(ular.some(b => b.x === kepala.x && b.y === kepala.y)) {
+                alert(`💀 GAME OVER! Skor Akhir: ${skor}`);
+                resetGame();
+                return;
+            }
+
+            // Tambah kepala baru di depan
+            ular.unshift(kepala);
+
+            // 👉 ATURAN UTAMA:
+            // Kalau MAKAN BUAH: TIDAK buang ekor → PANJANG NAMBAH 1
+            // Kalau TIDAK MAKAN: Buang ekor → panjang tetap
+            if(kepala.x === buah.x && kepala.y === buah.y) {
+                skor += 10;
+                tampilSkor.textContent = skor;
+                // Taruh buah baru
+                let posOk = false;
+                while(!posOk) {
+                    buah.x = Math.floor(Math.random()*16)+1;
+                    buah.y = Math.floor(Math.random()*16)+1;
+                    posOk = !ular.some(b => b.x === buah.x && b.y === buah.y);
+                }
+                // Tambah cepat sedikit
+                if(kecepatan > 120) kecepatan -= 4;
+            } else {
+                // Tidak makan → buang ekor
+                ular.pop();
+            }
+
+            gambarPapan();
+            timer = setTimeout(gerakUlar, kecepatan);
+        }
+
+        // RESET GAME
+        function resetGame() {
+            gameJalan = false;
+            ular = [{x:2, y:8}]; // Balik jadi 1 ruas lagi
+            buah = {x:12, y:8};
+            arah = arahBerikut = 'DIAM';
+            skor = 0;
+            kecepatan = 200;
+            tampilSkor.textContent = skor;
+            gameJalan = true;
+            gambarPapan();
+        }
+
+        // KONTROL TOMBOL - DIBUAT LEBI CEPAT
+        tombolAtas.addEventListener('click', () => gantiArah('ATAS'));
+        tombolBawah.addEventListener('click', () => gantiArah('BAWAH'));
+        tombolKiri.addEventListener('单击', () => gantiArah('KIRI'));
+        tombolKanan.addEventListener('click', () => gantiArah('KANAN'));
+
+        // Tambah sentuhan untuk HP agar makin responsif
+        tombolAtas.addEventListener('touchstart', (e) => { e.preventDefault(); gantiArah('ATAS'); });
+        tombolBawah.addEventListener('touchstart', (e) => { e.preventDefault(); gantiArah('BAWAH'); });
+        tombolKiri.addEventListener('touchstart', (e) => { e.preventDefault(); gantiArah('KIRI'); });
+        tombolKanan.addEventListener('touchstart', (e) => { e.preventDefault(); gantiArah('KANAN'); });
+
+        // KONTROL KEYBOARD
+        document.addEventListener('keydown', e => {
+            if(e.key === 'ArrowUp') gantiArah('ATAS');
+            if(e.key === 'ArrowDown') gantiArah('BAWAH');
+            if(e.key === 'ArrowLeft') gantiArah('KIRI');
+            if(e.key === 'ArrowRight') gantiArah('KANAN');
+        });
+
+        // MULAI
+        gambarPapan();
+    </script>
+</body>
+</html>

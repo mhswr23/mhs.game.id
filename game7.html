@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menangkap Buah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .btn-kembali {
+                @apply px-5 py-2 bg-white/80 backdrop-blur-sm rounded-full shadow-md hover:shadow-lg transition-all flex items-center gap-2 text-gray-700 hover:text-green-600 font-medium;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-sky-300 to-green-100 min-h-screen flex flex-col items-center py-4 px-4 overflow-hidden">
+    <a href="index.html" class="btn-kembali self-start ml-4 sm:ml-8 mb-4 z-10">
+        <i class="fa fa-arrow-left"></i> Kembali ke Menu
+    </a>
+    
+    <h1 class="text-3xl font-bold text-green-700 mb-2 drop-shadow-md">🍇 MENANGKAP BUAH 🍎</h1>
+    <p class="text-center font-medium text-gray-700 mb-3">
+        Skor: <span id="skor" class="font-bold text-2xl text-green-600">0</span> 
+        <br><span class="text-sm text-red-600">⚠️ Tangkap Buah! Hindari Bom 💣</span>
+    </p>
+
+    <!-- AREA PERMAINAN -->
+    <div id="papanGame" class="w-[92vw] max-w-[800px] h-[400px] bg-sky-100 border-4 border-yellow-300 rounded-xl relative overflow-hidden shadow-2xl mb-5">
+        <!-- TANAH -->
+        <div class="absolute bottom-0 w-full h-8 bg-green-600"></div>
+
+        <!-- KERANJANG -->
+        <div id="keranjang" class="w-20 h-14 bg-amber-700 rounded-b-xl absolute bottom-6 left-[45%] shadow-lg flex items-center justify-center text-2xl">
+            🧺
+        </div>
+    </div>
+
+    <!-- TOMBOL KONTROL -->
+    <div class="flex gap-6 mb-4">
+        <button id="kiri" class="w-16 h-16 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-full shadow-lg flex items-center justify-center text-3xl active:scale-90 transition">
+            ⬅️
+        </button>
+        <button id="kanan" class="w-16 h-16 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-full shadow-lg flex items-center justify-center text-3xl active:scale-90 transition">
+            ➡️
+        </button>
+    </div>
+    <p class="text-xs text-gray-600 text-center">Bisa tekan tombol atau geser layar</p>
+
+    <script>
+        // ELEMEN UTAMA
+        const papanGame = document.getElementById('papanGame');
+        const keranjang = document.getElementById('keranjang');
+        const tampilSkor = document.getElementById('skor');
+        const tombolKiri = document.getElementById('kiri');
+        const tombolKanan = document.getElementById('kanan');
+
+        // VARIABEL PERMAINAN
+        let skor = 0;
+        let posisiKeranjang = 45; // Persen
+        let kecepatanJatuh = 3;
+        let kecepatanGerak = 4;
+        let daftarObjek = [];
+        let sedangMain = true;
+
+        // JENIS OBJEK
+        const jenisObjek = [
+            {ikon: '🍎', poin: 10, bahaya: false},
+            {ikon: '🍊', poin: 15, bahaya: false},
+            {ikon: '🍇', poin: 20, bahaya: false},
+            {ikon: '🍉', poin: 25, bahaya: false},
+            {ikon: '🍓', poin: 30, bahaya: false},
+            {ikon: '💣', poin: -50, bahaya: true},
+        ];
+
+        // GERAKKAN KERANJANG
+        function gerakKiri() {
+            if(posisiKeranjang > 5) {
+                posisiKeranjang -= kecepatanGerak;
+                keranjang.style.left = posisiKeranjang + '%';
+            }
+        }
+        function gerakKanan() {
+            if(posisiKeranjang < 85) {
+                posisiKeranjang += kecepatanGerak;
+                keranjang.style.left = posisiKeranjang + '%';
+            }
+        }
+
+        // KONTROL TOMBOL
+        tombolKiri.addEventListener('click', gerakKiri);
+        tombolKanan.addEventListener('click', gerakKanan);
+
+        // KONTROL SENTUH / MOUSE
+        let posisiAwal = 0;
+        papanGame.addEventListener('touchstart', (e) => {
+            posisiAwal = e.touches[0].clientX;
+        });
+        papanGame.addEventListener('touchmove', (e) => {
+            if(!sedangMain) return;
+            const geser = e.touches[0].clientX - posisiAwal;
+            if(geser < -10) gerakKiri();
+            if(geser > 10) gerakKanan();
+            posisiAwal = e.touches[0].clientX;
+        });
+
+        // BUAT OBJEK BARU
+        function buatObjek() {
+            if(!sedangMain) return;
+            const acak = Math.floor(Math.random() * jenisObjek.length);
+            const data = jenisObjek[acak];
+
+            const objek = document.createElement('div');
+            objek.className = 'w-10 h-10 absolute top-0 text-3xl flex items-center justify-center';
+            objek.style.left = Math.floor(Math.random() * 90) + '%';
+            objek.ikon = data.ikon;
+            objek.poin = data.poin;
+            objek.bahaya = data.bahaya;
+            objek.y = 0;
+
+            objek.textContent = data.ikon;
+            papanGame.appendChild(objek);
+            daftarObjek.push(objek);
+        }
+
+        // UPDATE POSISI OBJEK
+        function updateObjek() {
+            for(let i = daftarObjek.length - 1; i >= 0; i--) {
+                const obj = daftarObjek[i];
+                obj.y += kecepatanJatuh;
+                obj.style.top = obj.y + 'px';
+
+                // CEK TABRAKAN DENGAN KERANJANG
+                if(obj.y > 320 && obj.y < 360) {
+                    const posObj = parseFloat(obj.style.left);
+                    const jarak = Math.abs(posObj - posisiKeranjang - 5);
+
+                    if(jarak < 12) {
+                        // KENA!
+                        skor += obj.poin;
+                        if(skor < 0) skor = 0;
+                        tampilSkor.textContent = skor;
+
+                        // EFEK
+                        if(obj.bahaya) {
+                            obj.textContent = '💥';
+                            obj.style.transform = 'scale(1.5)';
+                            alert(`💣 Aduh kena bom! Poin berkurang!\nSkor: ${skor}`);
+                        } else {
+                            obj.textContent = '✨';
+                            obj.style.transform = 'scale(1.2)';
+                        }
+                        
+                        // HAPUS OBJEK
+                        setTimeout(() => { obj.remove(); }, 200);
+                        daftarObjek.splice(i, 1);
+                    }
+                }
+
+                // KALO SUDAH DI BAWAH SEKALI
+                if(obj.y > 380) {
+                    obj.remove();
+                    daftarObjek.splice(i, 1);
+                }
+            }
+        }
+
+        // LOOP UTAMA
+        function mainGame() {
+            updateObjek();
+            requestAnimationFrame(mainGame);
+        }
+
+        // MULAI
+        setInterval(buatObjek, 800); // Buat buah tiap 0,8 detik
+        mainGame();
+
+        // TAMBAH KERASAN TIAP NAIK SKOR
+        setInterval(() => {
+            if(kecepatanJatuh < 8) kecepatanJatuh += 0.2;
+        }, 10000);
+    </script>
+</body>
+</html>

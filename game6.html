@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batu Gunting Kertas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .btn-kembali {
+                @apply px-5 py-2 bg-white/80 backdrop-blur-sm rounded-full shadow-md hover:shadow-lg transition-all flex items-center gap-2 text-gray-700 hover:text-slate-600 font-medium;
+            }
+            .tombol-pilih {
+                @apply text-5xl w-20 h-20 sm:w-24 sm:h-24 bg-white/90 rounded-xl shadow-lg hover:scale-110 transition-all active:scale-95 flex items-center justify-center border-2 border-gray-100;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-100 via-gray-100 to-zinc-100 min-h-screen flex flex-col items-center py-10 px-4">
+    <a href="index.html" class="btn-kembali self-start ml-4 sm:ml-8 mb-8">
+        <i class="fa fa-arrow-left"></i> Kembali ke Menu
+    </a>
+    
+    <h1 class="text-4xl font-black text-slate-700 mb-8">✊✌️✋ Batu Gunting Kertas</h1>
+    
+    <div class="flex gap-6 sm:gap-10 mb-10">
+        <div class="text-center">
+            <p class="text-xl font-semibold mb-2">Kamu</p>
+            <p id="pemain" class="text-6xl w-24 h-24 bg-white/80 rounded-xl shadow flex items-center justify-center border-2 border-gray-200">❓</p>
+        </div>
+        <div class="text-center">
+            <p class="text-xl font-semibold mb-2">Komputer</p>
+            <p id="komputer" class="text-6xl w-24 h-24 bg-white/80 rounded-xl shadow flex items-center justify-center border-2 border-gray-200">❓</p>
+        </div>
+    </div>
+
+    <p id="hasil" class="text-2xl font-bold mb-8 h-10 text-center"></p>
+
+    <div class="flex gap-4 sm:gap-6">
+        <button onclick="main('batu')" class="tombol-pilih">✊</button>
+        <button onclick="main('gunting')" class="tombol-pilih">✌️</button>
+        <button onclick="main('kertas')" class="tombol-pilih">✋</button>
+    </div>
+
+    <script>
+        const p = {batu:'✊', gunting:'✌️', kertas:'✋'};
+        const pilihan = ['batu','gunting','kertas'];
+
+        function main(pilihPemain) {
+            const pilihKom = pilihan[Math.floor(Math.random()*3)];
+            document.getElementById('pemain').innerText = p[pilihPemain];
+            document.getElementById('komputer').innerText = p[pilihKom];
+            
+            let r = '';
+            let warna = '';
+            if(pilihPemain === pilihKom) {
+                r = '🤝 SERI!'; warna = 'text-gray-600';
+            } else if(
+                (pilihPemain==='batu'&&pilihKom==='gunting') ||
+                (pilihPemain==='gunting'&&pilihKom==='kertas') ||
+                (pilihPemain==='kertas'&&pilihKom==='batu')
+            ) {
+                r = '🎉 KAMU MENANG!'; warna = 'text-green-600';
+            } else {
+                r = '😢 KAMU KALAH!'; warna = 'text-red-600';
+            }
+            
+            const hasil = document.getElementById('hasil');
+            hasil.innerText = r;
+            hasil.className = `text-2xl font-bold mb-8 h-10 text-center ${warna}`;
+        }
+    </script>
+</body>
+</html>
